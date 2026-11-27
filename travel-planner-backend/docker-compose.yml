@@ -1,0 +1,80 @@
+version: '3.8'
+
+# The backend is the Java service (./backend-java). The original Python service (./backend) is kept until
+# the cut-over and is selected with TP_BACKEND_DIR; both listen on port 8000 and have the same configuration:
+#   Java (default):  docker compose up -d --build
+#   Python:          TP_BACKEND_DIR=backend docker compose up -d --build
+# Always pass --build when you switch, so the image is rebuilt from the selected directory.
+services:
+  # Backend (Java: Spring Boot + OpenTelemetry GenAI spans; Python: FastAPI)
+  backend:
+    build: ./${TP_BACKEND_DIR:-backend-java}
+    image: travel-planner-${TP_BACKEND_DIR:-backend-java}
+    container_name: travel-planner-backend
+    ports:
+      - "8000:8000"
+    env_file:
+      - docker-compose.env          # all tunable config lives here
+    environment:
+      # Infrastructure — fixed, not user-tunable
+      - DATABASE_URL=postgresql://traveluser:travelpass@db:5432/travelplanner
+      - REDIS_URL=redis://redis:6379/0
+      - SECRET_KEY=dev-secret-key-change-in-production
+      - CORS_ORIGINS=["http://localhost:3000","http://localhost:3001"]
+      # Set OTEL_ENABLED=false in the shell to run without exporting traces
+      - OTEL_ENABLED=${OTEL_ENABLED:-true}
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - travel-planner-network
+
+  # PostgreSQL Database
+  db:
+    image: postgres:17.9
+    container_name: travel-planner-db
+    environment:
+      - POSTGRES_USER=traveluser
+      - POSTGRES_PASSWORD=travelpass
+      - POSTGRES_DB=travelplanner
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - travel-planner-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U traveluser -d travelplanner"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Redis Cache
+  redis:
+    image: redis:latest
+    container_name: travel-planner-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    networks:
+      - travel-planner-network
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+volumes:
+  postgres_data:
+    driver: local
+  redis_data:
+    driver: local
+
+networks:
+  travel-planner-network:
+    driver: bridge
+
+# Made with Bob

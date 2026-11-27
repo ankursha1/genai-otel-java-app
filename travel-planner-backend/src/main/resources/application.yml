@@ -1,0 +1,77 @@
+server:
+  port: ${PORT:8100}
+  compression:
+    enabled: true
+    min-response-size: 1000
+    mime-types: application/json,text/plain,text/html
+
+spring:
+  application:
+    name: travel-planner-backend
+  sql:
+    init:
+      # Runs schema.sql before Hibernate: creates the native enum type "planstatus" if it is missing
+      mode: always
+  jpa:
+    open-in-view: false
+    hibernate:
+      # "update" mirrors Base.metadata.create_all(): creates missing tables, never drops anything
+      ddl-auto: ${DDL_AUTO:update}
+
+springdoc:
+  api-docs:
+    path: /api/openapi.json
+  swagger-ui:
+    path: /api/docs
+
+logging:
+  pattern:
+    console: '%d{"yyyy-MM-dd HH:mm:ss,SSS"} - %logger{36} - %level - %msg%n'
+
+# Same environment variables as the Python backend (backend/app/config.py)
+app:
+  name: ${APP_NAME:Multi-Agent Travel Planner}
+  debug: ${DEBUG:false}
+  api-v1-prefix: ${API_V1_PREFIX:/api/v1}
+
+  # Security
+  secret-key: ${SECRET_KEY:}
+  algorithm: ${ALGORITHM:HS256}
+  access-token-expire-minutes: ${ACCESS_TOKEN_EXPIRE_MINUTES:60}
+  refresh-token-expire-days: ${REFRESH_TOKEN_EXPIRE_DAYS:30}
+
+  # Infrastructure (SQLAlchemy-style URLs, e.g. postgresql://user:pass@host:5432/db)
+  database-url: ${DATABASE_URL:}
+  redis-url: ${REDIS_URL:redis://localhost:6379/0}
+  cache-ttl: ${CACHE_TTL:3600}
+
+  # CORS: JSON array or comma separated list
+  cors-origins: ${CORS_ORIGINS:http://localhost:3000}
+
+  # LLM
+  use-llm: ${USE_LLM:false}
+  openai-api-key: ${OPENAI_API_KEY:ollama}
+  openai-api-base: ${OPENAI_API_BASE:http://host.docker.internal:11434/v1}
+  model-name: ${MODEL_NAME:llama3.1:8b}
+  llm-temperature: ${LLM_TEMPERATURE:0.7}
+
+  # Mock tools sleep like the network calls they stand in for (300/500/400 ms in the Python backend)
+  tools:
+    simulated-latency: ${SIMULATE_TOOL_LATENCY:true}
+
+  # Agents / WebSocket
+  max-agent-iterations: ${MAX_AGENT_ITERATIONS:10}
+  agent-timeout: ${AGENT_TIMEOUT:300}
+  ws-heartbeat-interval: ${WS_HEARTBEAT_INTERVAL:30}
+
+  # Observability (OTLP/HTTP, Instana ready)
+  telemetry:
+    enabled: ${OTEL_ENABLED:true}
+    service-name: ${OTEL_SERVICE_NAME:travel-planner-backend}
+    environment: ${OTEL_ENVIRONMENT:dev}
+    base-url: ${TRACELOOP_BASE_URL:changeme}
+    headers: ${TRACELOOP_HEADERS:x-instana-key=changeme}
+    instana-host: ${INSTANA_HOST:changeme}
+    resource-attributes: ${OTEL_RESOURCE_ATTRIBUTES:INSTANA_PLUGIN=genai}
+    # Opt-in: record prompts, completions and tool arguments/results on the GenAI spans (may contain user data)
+    capture-content: ${OTEL_CAPTURE_CONTENT:false}

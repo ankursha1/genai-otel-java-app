@@ -1,0 +1,10 @@
+target/
+.idea/
+*.iml
+.git
+Dockerfile
+.dockerignore
+.env
+.env.example
+README.md
+scripts/

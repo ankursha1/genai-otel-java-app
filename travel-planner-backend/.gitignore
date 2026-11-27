@@ -1,0 +1,7 @@
+target/
+.idea/
+*.iml
+.env.example
+docker-compose.env
+src/main/resources/tools/
+/src/test/
