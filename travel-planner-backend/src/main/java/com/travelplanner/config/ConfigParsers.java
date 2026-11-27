@@ -41,7 +41,7 @@ public final class ConfigParsers {
     }
 
     /**
-     * Parses {@code key=value,key2=value2} (OTEL_RESOURCE_ATTRIBUTES, TRACELOOP_HEADERS). Items without
+     * Parses {@code key=value,key2=value2} (OTEL_RESOURCE_ATTRIBUTES, OTEL_EXPORTER_OTLP_HEADERS). Items without
      * {@code =} or with an empty key are ignored; surrounding quotes on values are stripped.
      */
     public static Map<String, String> parseKeyValues(String raw) {

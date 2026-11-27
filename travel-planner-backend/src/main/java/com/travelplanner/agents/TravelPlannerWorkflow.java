@@ -47,7 +47,7 @@ import static org.bsc.langgraph4j.StateGraph.START;
  * the OpenTelemetry {@link Context} of the caller (passed through the run configuration), so spans created
  * by agents and tools are children of the caller's span.
  *
- * <p>Telemetry: the run is one {@code invoke_workflow travel_planner} span; each node runs inside an
+ * <p>Telemetry: the run is one {@code invoke_agent travel_planner} span; each node runs inside an
  * {@code <name>.task} span that is its child. Tool and chat spans are children of the agent span.
  * An agent error that is swallowed (see above) is still recorded on its agent span.
  */
@@ -58,9 +58,6 @@ public class TravelPlannerWorkflow {
 
     /** Name of the workflow span ({@code gen_ai.workflow.name}). */
     public static final String WORKFLOW_NAME = "travel_planner";
-
-    /** The nodes in execution order; the position gives the step and the trigger shown on the agent spans. */
-    private static final List<String> AGENTS = List.of("explorer", "organizer", "planner");
 
     /** Key of the per-run values in the {@link RunnableConfig} metadata. */
     private static final String RUN = "travel_planner.run";
@@ -133,9 +130,7 @@ public class TravelPlannerWorkflow {
                 Map<String, Object> update = new LinkedHashMap<>();
                 update.put("current_agent", agent);
                 Map<String, Object> input = withNulls(state.data());
-                int index = AGENTS.indexOf(agent);
-                Span agentSpan = telemetry.startAgentTask(agent, UUID.randomUUID().toString(), run.taskId(),
-                        index + 1, index == 0 ? "__start__" : AGENTS.get(index - 1), input);
+                Span agentSpan = telemetry.startAgentTask(agent, UUID.randomUUID().toString(), run.taskId(), input);
                 boolean success = true;
                 try (Scope agentScope = agentSpan.makeCurrent()) {
                     body.run(input, update);

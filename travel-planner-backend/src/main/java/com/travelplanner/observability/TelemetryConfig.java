@@ -31,7 +31,7 @@ import java.time.Duration;
 import java.util.Map;
 
 /**
- * OpenTelemetry SDK bootstrap. Replaces {@code Traceloop.init(...)} from the Python backend: OTLP/HTTP
+ * OpenTelemetry SDK bootstrap: OTLP/HTTP
  * (protobuf) export of traces and metrics to Instana, with the {@code INSTANA_PLUGIN=genai} resource attribute.
  * The metrics (token usage, operation duration) feed Instana's GenAI dashboard.
  */
@@ -72,7 +72,7 @@ public class TelemetryConfig {
                     .build());
             log.info("OpenTelemetry metrics enabled: endpoint={}", metricsEndpoint);
         } else {
-            log.info("OpenTelemetry export disabled (OTEL_ENABLED=false or no TRACELOOP_BASE_URL)");
+            log.info("OpenTelemetry export disabled (OTEL_ENABLED=false or no OTEL_EXPORTER_OTLP_ENDPOINT)");
         }
 
         return OpenTelemetrySdk.builder()
@@ -116,7 +116,7 @@ public class TelemetryConfig {
         return url + METRICS_PATH;
     }
 
-    /** TRACELOOP_HEADERS entries plus {@code x-instana-host} (as the Python backend sends both). */
+    /** OTEL_EXPORTER_OTLP_HEADERS entries plus {@code x-instana-host}. */
     static Map<String, String> buildHeaders(AppProperties.Telemetry config) {
         Map<String, String> headers = ConfigParsers.parseKeyValues(config.headers());
         if (config.instanaHost() != null && !config.instanaHost().isBlank()) {

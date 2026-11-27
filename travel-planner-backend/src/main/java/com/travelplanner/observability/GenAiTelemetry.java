@@ -32,10 +32,10 @@ import java.util.Map;
 
 /**
  * Creates the OpenTelemetry GenAI spans (workflow, agent, tool, chat) with the attribute names of the GenAI
- * semantic conventions, so that business code only says <em>what</em> runs. It replaces the automatic
- * instrumentation that Traceloop did in the Python backend.
+ * semantic conventions, so that business code only says <em>what</em> runs. Only {@code gen_ai.*} attributes
+ * are set (no vendor specific ones), as recommended for IBM Instana.
  *
- * <p>Span tree: {@code invoke_workflow} > {@code <agent>.task} > {@code <tool>.tool} and
+ * <p>Span tree: {@code invoke_agent} (the workflow) > {@code <agent>.task} > {@code <tool>.tool} and
  * {@code <provider>.chat}. The names follow what Instana's Task View recognises (agent task spans have operation
  * {@code execute_task}, tool span names end in {@code .tool}, LLM span names end in {@code .chat}).
  * Parents come from the current context: whoever starts a span makes it current
@@ -56,7 +56,8 @@ public class GenAiTelemetry {
     public static final String CHAT = "chat";
     public static final String EXECUTE_TASK = "execute_task";
     public static final String EXECUTE_TOOL = "execute_tool";
-    public static final String INVOKE_WORKFLOW = "invoke_workflow";
+    /** Operation of the workflow span: Task View recognises a LangGraph workflow by {@code invoke_agent}. */
+    public static final String INVOKE_AGENT = "invoke_agent";
 
     public static final String TOKEN_USAGE_METRIC = "gen_ai.client.token.usage";
     public static final String OPERATION_DURATION_METRIC = "gen_ai.client.operation.duration";
@@ -86,32 +87,18 @@ public class GenAiTelemetry {
     public static final AttributeKey<String> SERVER_ADDRESS = AttributeKey.stringKey("server.address");
     public static final AttributeKey<Long> SERVER_PORT = AttributeKey.longKey("server.port");
     public static final AttributeKey<String> ERROR_TYPE = AttributeKey.stringKey("error.type");
-    public static final AttributeKey<String> SYSTEM = AttributeKey.stringKey("gen_ai.system");
-    public static final AttributeKey<Long> USAGE_TOTAL_TOKENS = AttributeKey.longKey("llm.usage.total_tokens");
 
-    // Task attributes. Instana's GenAI views were built on the Python/Traceloop spans, which carried them on
-    // every LangGraph node; the Java spans keep the same names so those views and alerts still apply.
+    // Task attributes (agent and workflow spans).
     public static final AttributeKey<String> TASK_NAME = AttributeKey.stringKey("gen_ai.task.name");
     public static final AttributeKey<String> TASK_ID = AttributeKey.stringKey("gen_ai.task.id");
     public static final AttributeKey<String> TASK_PARENT_ID = AttributeKey.stringKey("gen_ai.task.parent.id");
     public static final AttributeKey<String> TASK_STATUS = AttributeKey.stringKey("gen_ai.task.status");
     public static final AttributeKey<String> TASK_INPUT = AttributeKey.stringKey("gen_ai.task.input");
     public static final AttributeKey<String> TASK_OUTPUT = AttributeKey.stringKey("gen_ai.task.output");
-    public static final AttributeKey<String> WORKFLOW_NODES = AttributeKey.stringKey("gen_ai.workflow.nodes");
-    public static final AttributeKey<String> WORKFLOW_EDGES = AttributeKey.stringKey("gen_ai.workflow.edges");
-    public static final AttributeKey<String> TRACELOOP_SPAN_KIND = AttributeKey.stringKey("traceloop.span.kind");
-    public static final AttributeKey<String> TRACELOOP_ENTITY_NAME = AttributeKey.stringKey("traceloop.entity.name");
-    public static final AttributeKey<String> TRACELOOP_ENTITY_INPUT = AttributeKey.stringKey("traceloop.entity.input");
-    public static final AttributeKey<String> TRACELOOP_ENTITY_OUTPUT = AttributeKey.stringKey("traceloop.entity.output");
-    public static final AttributeKey<String> TRACELOOP_WORKFLOW_NAME = AttributeKey.stringKey("traceloop.workflow.name");
-    public static final AttributeKey<String> LANGGRAPH_NODE =
-            AttributeKey.stringKey("traceloop.association.properties.langgraph_node");
-    public static final AttributeKey<Long> LANGGRAPH_STEP =
-            AttributeKey.longKey("traceloop.association.properties.langgraph_step");
-    public static final AttributeKey<String> LANGGRAPH_TRIGGERS =
-            AttributeKey.stringKey("traceloop.association.properties.langgraph_triggers");
-
-    /** {@code gen_ai.provider.name} of the workflow and agent spans (the Python spans said the same). */
+    public static final AttributeKey<List<String>> WORKFLOW_NODES = AttributeKey.stringArrayKey("gen_ai.workflow.nodes");
+    /** Edges as {@code "source:target"} strings. */
+    public static final AttributeKey<List<String>> WORKFLOW_EDGES = AttributeKey.stringArrayKey("gen_ai.workflow.edges");
+    /** {@code gen_ai.provider.name} of the workflow and agent spans (the framework that runs the tasks). */
     private static final String ORCHESTRATOR = "langgraph";
 
     private static final ObjectMapper JSON = new ObjectMapper()
@@ -159,22 +146,21 @@ public class GenAiTelemetry {
     // ------------------------------------------------------------------ workflow, agent, tool
 
     /**
-     * {@code invoke_workflow <name>}. The caller makes it current, and ends it with {@link #taskFinished} (or
-     * {@link #recordError}) and {@code end()}. {@code nodes} and {@code edges} describe the graph.
+     * {@code invoke_agent <name>} for the workflow. The caller makes it current, and ends it with
+     * {@link #taskFinished} (or {@link #recordError}) and {@code end()}. {@code nodes} and {@code edges}
+     * describe the graph; each edge is recorded as {@code "source:target"}.
      */
     public Span startWorkflow(String workflowName, String taskId, List<String> nodes, List<List<String>> edges) {
-        return tracer.spanBuilder(INVOKE_WORKFLOW + " " + workflowName)
+        List<String> edgeNames = edges.stream().map(edge -> edge.get(0) + ":" + edge.get(1)).toList();
+        return tracer.spanBuilder(INVOKE_AGENT + " " + workflowName)
                 .setSpanKind(SpanKind.INTERNAL)
-                .setAttribute(OPERATION_NAME, INVOKE_WORKFLOW)
+                .setAttribute(OPERATION_NAME, INVOKE_AGENT)
                 .setAttribute(WORKFLOW_NAME, workflowName)
                 .setAttribute(PROVIDER_NAME, ORCHESTRATOR)
                 .setAttribute(TASK_NAME, workflowName)
                 .setAttribute(TASK_ID, taskId)
-                .setAttribute(WORKFLOW_NODES, toJson(nodes))
-                .setAttribute(WORKFLOW_EDGES, toJson(edges))
-                .setAttribute(TRACELOOP_SPAN_KIND, "workflow")
-                .setAttribute(TRACELOOP_WORKFLOW_NAME, workflowName)
-                .setAttribute(TRACELOOP_ENTITY_NAME, workflowName)
+                .setAttribute(WORKFLOW_NODES, nodes)
+                .setAttribute(WORKFLOW_EDGES, edgeNames)
                 .startSpan();
     }
 
@@ -189,18 +175,14 @@ public class GenAiTelemetry {
                 .setAttribute(AGENT_NAME, agentName)
                 .setAttribute(TASK_NAME, agentName)
                 .setAttribute(PROVIDER_NAME, ORCHESTRATOR)
-                .setAttribute(TRACELOOP_SPAN_KIND, "task")
-                .setAttribute(TRACELOOP_ENTITY_NAME, agentName)
                 .startSpan();
     }
 
     /**
      * {@code <name>.task} (operation {@code execute_task}) for one node of the workflow, with the task
-     * attributes: id, parent (the workflow's task id), position in the graph and, when content capture is on,
-     * the input state.
+     * attributes: id, parent (the workflow's task id) and, when content capture is on, the input state.
      */
-    public Span startAgentTask(String agentName, String taskId, String parentTaskId, int step, String trigger,
-                               Map<String, Object> input) {
+    public Span startAgentTask(String agentName, String taskId, String parentTaskId, Map<String, Object> input) {
         Span span = tracer.spanBuilder(agentName + ".task")
                 .setSpanKind(SpanKind.INTERNAL)
                 .setAttribute(OPERATION_NAME, EXECUTE_TASK)
@@ -209,16 +191,9 @@ public class GenAiTelemetry {
                 .setAttribute(TASK_NAME, agentName)
                 .setAttribute(TASK_ID, taskId)
                 .setAttribute(TASK_PARENT_ID, parentTaskId)
-                .setAttribute(TRACELOOP_SPAN_KIND, "task")
-                .setAttribute(TRACELOOP_ENTITY_NAME, agentName)
-                .setAttribute(LANGGRAPH_NODE, agentName)
-                .setAttribute(LANGGRAPH_STEP, (long) step)
-                .setAttribute(LANGGRAPH_TRIGGERS, trigger)
                 .startSpan();
         if (captureContent) {
-            String json = toJson(Map.of("inputs", input));
-            span.setAttribute(TASK_INPUT, json);
-            span.setAttribute(TRACELOOP_ENTITY_INPUT, json);
+            span.setAttribute(TASK_INPUT, toJson(Map.of("inputs", input)));
         }
         return span;
     }
@@ -231,21 +206,21 @@ public class GenAiTelemetry {
     public void taskFinished(Span span, boolean success, Map<String, Object> output) {
         span.setAttribute(TASK_STATUS, success ? "success" : "failure");
         if (captureContent && output != null) {
-            String json = toJson(Map.of("outputs", output));
-            span.setAttribute(TASK_OUTPUT, json);
-            span.setAttribute(TRACELOOP_ENTITY_OUTPUT, json);
+            span.setAttribute(TASK_OUTPUT, toJson(Map.of("outputs", output)));
         }
     }
 
-    /** {@code <name>.tool} (Task View needs the suffix). The caller makes it current and ends it. */
+    /**
+     * {@code <name>.tool} (Task View needs the suffix). The provider is set so that the span passes Instana's
+     * GenAI span filter. The caller makes it current and ends it.
+     */
     public Span startTool(String toolName, String description, Map<String, Object> arguments) {
         SpanBuilder builder = tracer.spanBuilder(toolName + ".tool")
                 .setSpanKind(SpanKind.INTERNAL)
                 .setAttribute(OPERATION_NAME, EXECUTE_TOOL)
+                .setAttribute(PROVIDER_NAME, ORCHESTRATOR)
                 .setAttribute(TOOL_NAME, toolName)
-                .setAttribute(TOOL_TYPE, "function")
-                .setAttribute(TRACELOOP_SPAN_KIND, "tool")
-                .setAttribute(TRACELOOP_ENTITY_NAME, toolName);
+                .setAttribute(TOOL_TYPE, "function");
         if (description != null) {
             builder.setAttribute(TOOL_DESCRIPTION, description);
         }
@@ -293,9 +268,7 @@ public class GenAiTelemetry {
         SpanBuilder builder = tracer.spanBuilder(provider + "." + CHAT)
                 .setSpanKind(SpanKind.CLIENT)
                 .setAttribute(OPERATION_NAME, CHAT)
-                .setAttribute(PROVIDER_NAME, provider)
-                .setAttribute(SYSTEM, provider)
-                .setAttribute(TRACELOOP_SPAN_KIND, "llm");
+                .setAttribute(PROVIDER_NAME, provider);
         if (model != null) {
             builder.setAttribute(REQUEST_MODEL, model);
         }
@@ -345,9 +318,6 @@ public class GenAiTelemetry {
                 if (usage.outputTokenCount() != null) {
                     span.setAttribute(USAGE_OUTPUT_TOKENS, usage.outputTokenCount().longValue());
                     recordTokens(usage.outputTokenCount().longValue(), "output", metricAttributes);
-                }
-                if (usage.totalTokenCount() != null) {
-                    span.setAttribute(USAGE_TOTAL_TOKENS, usage.totalTokenCount().longValue());
                 }
             }
             if (captureContent && response.aiMessage() != null) {

@@ -69,8 +69,8 @@ app:
     enabled: ${OTEL_ENABLED:true}
     service-name: ${OTEL_SERVICE_NAME:travel-planner-backend}
     environment: ${OTEL_ENVIRONMENT:dev}
-    base-url: ${TRACELOOP_BASE_URL:changeme}
-    headers: ${TRACELOOP_HEADERS:x-instana-key=changeme}
+    base-url: ${OTEL_EXPORTER_OTLP_ENDPOINT:changeme}
+    headers: ${OTEL_EXPORTER_OTLP_HEADERS:x-instana-key=changeme}
     instana-host: ${INSTANA_HOST:changeme}
     resource-attributes: ${OTEL_RESOURCE_ATTRIBUTES:INSTANA_PLUGIN=genai}
     # Opt-in: record prompts, completions and tool arguments/results on the GenAI spans (may contain user data)

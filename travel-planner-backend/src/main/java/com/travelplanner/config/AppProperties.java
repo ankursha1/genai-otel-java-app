@@ -30,7 +30,7 @@ public record AppProperties(
         Telemetry telemetry) {
 
     /**
-     * OpenTelemetry / Instana settings (TRACELOOP_* variable names are kept for compatibility).
+     * OpenTelemetry / Instana settings.
      * {@code captureContent} (OTEL_CAPTURE_CONTENT) records prompts, completions and tool arguments/results
      * on the GenAI spans; it is off by default because they can contain user data.
      */
