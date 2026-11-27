@@ -1,15 +1,9 @@
-version: '3.8'
-
-# The backend is the Java service (./backend-java). The original Python service (./backend) is kept until
-# the cut-over and is selected with TP_BACKEND_DIR; both listen on port 8000 and have the same configuration:
-#   Java (default):  docker compose up -d --build
-#   Python:          TP_BACKEND_DIR=backend docker compose up -d --build
-# Always pass --build when you switch, so the image is rebuilt from the selected directory.
+# The backend is the Java service (Spring Boot + OpenTelemetry GenAI spans) built from this directory:
+#   docker compose up -d --build
 services:
-  # Backend (Java: Spring Boot + OpenTelemetry GenAI spans; Python: FastAPI)
   backend:
-    build: ./${TP_BACKEND_DIR:-backend-java}
-    image: travel-planner-${TP_BACKEND_DIR:-backend-java}
+    build: .
+    image: travel-planner-backend-java
     container_name: travel-planner-backend
     ports:
       - "8000:8000"
