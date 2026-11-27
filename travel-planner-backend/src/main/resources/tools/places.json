@@ -1,0 +1,152 @@
+{
+  "_comment": "Mock data ported from backend/app/agents/tools/places_tool.py. A place has either a fixed seasonal_note or a seasonal_note_type that is resolved against seasonal_notes and the travel season.",
+  "seasonal_notes": {
+    "beach": {
+      "winter": "Perfect weather for beach activities",
+      "spring": "Pleasant, slightly warm",
+      "summer": "Very hot, best early morning or evening",
+      "autumn": "Good weather, post-monsoon freshness"
+    },
+    "waterfall": {
+      "winter": "Low water flow, less impressive",
+      "spring": "Moderate flow",
+      "summer": "Pre-monsoon, moderate flow",
+      "autumn": "Best time - full flow after monsoon"
+    },
+    "outdoor": {
+      "winter": "Ideal weather for outdoor exploration",
+      "spring": "Pleasant temperatures",
+      "summer": "Very hot, visit early morning",
+      "autumn": "Comfortable weather"
+    }
+  },
+  "default_seasonal_note": "Suitable for visit",
+  "destinations": {
+    "goa": [
+      {
+        "name": "Baga Beach",
+        "type": "beach",
+        "rating": 4.5,
+        "reviews_count": 15420,
+        "description": "Popular beach known for water sports and nightlife",
+        "best_time": "November to February",
+        "entry_fee": 0,
+        "estimated_time": "3-4 hours",
+        "coordinates": {"lat": 15.5559, "lng": 73.7516},
+        "seasonal_note_type": "beach"
+      },
+      {
+        "name": "Basilica of Bom Jesus",
+        "type": "religious",
+        "rating": 4.7,
+        "reviews_count": 8932,
+        "description": "UNESCO World Heritage Site, houses St. Francis Xavier's remains",
+        "best_time": "Year-round",
+        "entry_fee": 0,
+        "estimated_time": "1-2 hours",
+        "coordinates": {"lat": 15.5008, "lng": 73.9114},
+        "seasonal_note": "Indoor attraction, suitable for all seasons"
+      },
+      {
+        "name": "Dudhsagar Falls",
+        "type": "nature",
+        "rating": 4.6,
+        "reviews_count": 12543,
+        "description": "Four-tiered waterfall on the Mandovi River",
+        "best_time": "Monsoon (June to September)",
+        "entry_fee": 400,
+        "estimated_time": "Full day",
+        "coordinates": {"lat": 15.3144, "lng": 74.3144},
+        "seasonal_note_type": "waterfall"
+      },
+      {
+        "name": "Fort Aguada",
+        "type": "historical",
+        "rating": 4.4,
+        "reviews_count": 9876,
+        "description": "17th-century Portuguese fort with lighthouse",
+        "best_time": "October to March",
+        "entry_fee": 25,
+        "estimated_time": "2-3 hours",
+        "coordinates": {"lat": 15.4909, "lng": 73.7732},
+        "seasonal_note_type": "outdoor"
+      },
+      {
+        "name": "Anjuna Flea Market",
+        "type": "shopping",
+        "rating": 4.3,
+        "reviews_count": 6543,
+        "description": "Famous Wednesday market with handicrafts and souvenirs",
+        "best_time": "November to March",
+        "entry_fee": 0,
+        "estimated_time": "2-3 hours",
+        "coordinates": {"lat": 15.5736, "lng": 73.7400},
+        "seasonal_note": "Open on Wednesdays only"
+      }
+    ],
+    "jaipur": [
+      {
+        "name": "Amber Fort",
+        "type": "historical",
+        "rating": 4.8,
+        "reviews_count": 25430,
+        "description": "Magnificent hilltop fort with stunning architecture",
+        "best_time": "October to March",
+        "entry_fee": 500,
+        "estimated_time": "3-4 hours",
+        "coordinates": {"lat": 26.9855, "lng": 75.8513},
+        "seasonal_note_type": "outdoor"
+      },
+      {
+        "name": "Hawa Mahal",
+        "type": "historical",
+        "rating": 4.6,
+        "reviews_count": 18765,
+        "description": "Iconic pink sandstone palace with 953 windows",
+        "best_time": "Year-round",
+        "entry_fee": 200,
+        "estimated_time": "1-2 hours",
+        "coordinates": {"lat": 26.9239, "lng": 75.8267},
+        "seasonal_note": "Best visited early morning"
+      },
+      {
+        "name": "City Palace",
+        "type": "historical",
+        "rating": 4.7,
+        "reviews_count": 21098,
+        "description": "Royal residence with museums and courtyards",
+        "best_time": "Year-round",
+        "entry_fee": 700,
+        "estimated_time": "2-3 hours",
+        "coordinates": {"lat": 26.9258, "lng": 75.8237},
+        "seasonal_note": "Indoor and outdoor areas"
+      },
+      {
+        "name": "Jantar Mantar",
+        "type": "historical",
+        "rating": 4.5,
+        "reviews_count": 14532,
+        "description": "UNESCO World Heritage astronomical observatory",
+        "best_time": "October to March",
+        "entry_fee": 200,
+        "estimated_time": "1-2 hours",
+        "coordinates": {"lat": 26.9246, "lng": 75.8246},
+        "seasonal_note_type": "outdoor"
+      }
+    ]
+  },
+  "generic": [
+    {
+      "name": "Top Attraction in {location}",
+      "type": "landmark",
+      "rating": 4.5,
+      "reviews_count": 10000,
+      "description": "Must-visit landmark in {location}",
+      "best_time": "Year-round",
+      "entry_fee": 300,
+      "estimated_time": "2-3 hours",
+      "coordinates": {"lat": 0.0, "lng": 0.0},
+      "seasonal_note_type": "outdoor"
+    }
+  ]
+}

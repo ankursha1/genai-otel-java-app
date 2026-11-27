@@ -1,0 +1,116 @@
+{
+  "_comment": "Mock data ported from backend/app/agents/tools/weather_tool.py (India-specific weather patterns).",
+  "patterns": {
+    "goa": {
+      "winter": {
+        "temperature_range": "20-30°C",
+        "humidity": "60-70%",
+        "rainfall_probability": "5%",
+        "conditions": "Pleasant and dry",
+        "recommendation": "Perfect time to visit - ideal beach weather",
+        "clothing": "Light cotton clothes, sunscreen essential"
+      },
+      "spring": {
+        "temperature_range": "25-35°C",
+        "humidity": "70-80%",
+        "rainfall_probability": "10%",
+        "conditions": "Warm and humid",
+        "recommendation": "Good for beach activities, can be hot midday",
+        "clothing": "Light breathable fabrics, hat recommended"
+      },
+      "summer": {
+        "temperature_range": "28-38°C",
+        "humidity": "80-90%",
+        "rainfall_probability": "60%",
+        "conditions": "Hot and humid with monsoon onset",
+        "recommendation": "Monsoon season - heavy rains expected",
+        "clothing": "Rainwear essential, quick-dry clothes"
+      },
+      "autumn": {
+        "temperature_range": "24-32°C",
+        "humidity": "75-85%",
+        "rainfall_probability": "40%",
+        "conditions": "Post-monsoon, occasional showers",
+        "recommendation": "Good time, nature is lush and green",
+        "clothing": "Light clothes with rain jacket"
+      }
+    },
+    "jaipur": {
+      "winter": {
+        "temperature_range": "8-22°C",
+        "humidity": "40-50%",
+        "rainfall_probability": "2%",
+        "conditions": "Cool and pleasant",
+        "recommendation": "Best time to visit - perfect for sightseeing",
+        "clothing": "Light woolens for morning/evening, layers recommended"
+      },
+      "spring": {
+        "temperature_range": "20-35°C",
+        "humidity": "30-40%",
+        "rainfall_probability": "5%",
+        "conditions": "Warm and dry",
+        "recommendation": "Good weather, can be hot in afternoons",
+        "clothing": "Light cotton, sun protection essential"
+      },
+      "summer": {
+        "temperature_range": "30-45°C",
+        "humidity": "20-30%",
+        "rainfall_probability": "15%",
+        "conditions": "Very hot and dry",
+        "recommendation": "Extremely hot - visit early morning or evening",
+        "clothing": "Very light clothes, hat, sunglasses, sunscreen"
+      },
+      "autumn": {
+        "temperature_range": "22-35°C",
+        "humidity": "50-60%",
+        "rainfall_probability": "20%",
+        "conditions": "Pleasant post-monsoon",
+        "recommendation": "Excellent time to visit",
+        "clothing": "Light cotton clothes"
+      }
+    }
+  },
+  "default_pattern": {
+    "temperature_range": "20-30°C",
+    "humidity": "60-70%",
+    "rainfall_probability": "20%",
+    "conditions": "Moderate",
+    "recommendation": "Check local weather closer to travel date",
+    "clothing": "Comfortable travel clothes"
+  },
+  "best_months": {
+    "goa": ["November", "December", "January", "February"],
+    "jaipur": ["October", "November", "December", "January", "February", "March"],
+    "kerala": ["September", "October", "November", "December", "January", "February"],
+    "himachal": ["March", "April", "May", "June", "September", "October"],
+    "rajasthan": ["October", "November", "December", "January", "February", "March"]
+  },
+  "default_best_months": ["October", "November", "December", "January", "February"],
+  "activities": {
+    "goa": {
+      "winter": ["Beach activities", "Water sports", "Nightlife", "Sightseeing"],
+      "spring": ["Beach visits", "Water sports", "Heritage tours"],
+      "summer": ["Indoor activities", "Spa visits", "Monsoon tourism"],
+      "autumn": ["Nature walks", "Waterfall visits", "Photography"]
+    },
+    "jaipur": {
+      "winter": ["Fort visits", "City tours", "Shopping", "Cultural events"],
+      "spring": ["Early morning tours", "Museums", "Shopping"],
+      "summer": ["Indoor attractions", "Museums", "Evening markets"],
+      "autumn": ["Sightseeing", "Photography", "Cultural tours"]
+    },
+    "default": {
+      "winter": ["Sightseeing", "Cultural tours", "Shopping"],
+      "spring": ["Outdoor activities", "Nature walks"],
+      "summer": ["Indoor attractions", "Museums"],
+      "autumn": ["Sightseeing", "Photography"]
+    }
+  },
+  "default_activities": ["General sightseeing"],
+  "avoid": {
+    "summer": {
+      "jaipur": ["Midday outdoor activities", "Long walks in sun"],
+      "goa": ["Beach activities during heavy rain", "Water sports in rough seas"]
+    }
+  }
+}

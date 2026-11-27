@@ -1,0 +1,73 @@
+{
+  "_comment": "Mock data ported from backend/app/agents/tools/accommodation_tool.py. Each hotel has three tiers (luxury, mid-range, budget). Any budget value other than luxury/mid-range uses the budget tier, while prices use price_ranges[budget] falling back to mid-range (as the Python code does). price = {from: min|max|avg, plus: n}.",
+  "price_ranges": {
+    "budget": {"min": 1000, "max": 2500},
+    "mid-range": {"min": 2500, "max": 6000},
+    "luxury": {"min": 6000, "max": 20000}
+  },
+  "default_price_range": "mid-range",
+  "amenities": {
+    "base": ["WiFi", "Air Conditioning", "24/7 Reception"],
+    "luxury": ["Swimming Pool", "Spa", "Gym", "Restaurant", "Bar", "Room Service", "Concierge", "Valet Parking", "Airport Transfer"],
+    "mid-range": ["Restaurant", "Parking", "Breakfast Included", "Laundry Service"],
+    "budget": ["Common Kitchen", "Lockers", "Common Area"]
+  },
+  "special_offers": {
+    "luxury": ["Complimentary spa session", "Free airport pickup"],
+    "mid-range": ["10% off on 3+ nights", "Free breakfast"],
+    "budget": ["Free walking tour"]
+  },
+  "destinations": {
+    "goa": [
+      {
+        "cancellation_policy": "Free cancellation up to 48 hours before check-in",
+        "tier_special_offers": true,
+        "tiers": {
+          "luxury": {"name": "Taj Exotica Resort & Spa", "type": "Resort", "rating": 4.8, "reviews_count": 3245, "price": {"from": "max", "plus": -1000}, "location_details": "Benaulim Beach", "distance_from_center": "15 km", "room_type": "Deluxe Sea View"},
+          "mid-range": {"name": "Lemon Tree Hotel", "type": "Hotel", "rating": 4.3, "reviews_count": 1876, "price": {"from": "avg", "plus": 0}, "location_details": "Candolim", "distance_from_center": "8 km", "room_type": "Standard Room"},
+          "budget": {"name": "Zostel Goa", "type": "Hostel", "rating": 4.0, "reviews_count": 892, "price": {"from": "min", "plus": 500}, "location_details": "Anjuna", "distance_from_center": "12 km", "room_type": "Shared Dorm"}
+        }
+      },
+      {
+        "cancellation_policy": "Free cancellation up to 24 hours before check-in",
+        "tier_special_offers": false,
+        "tiers": {
+          "luxury": {"name": "The Leela Goa", "type": "Resort", "rating": 4.7, "reviews_count": 2987, "price": {"from": "max", "plus": -2000}, "location_details": "Cavelossim Beach", "distance_from_center": "18 km", "room_type": "Premium Suite"},
+          "mid-range": {"name": "Ginger Hotel", "type": "Hotel", "rating": 4.1, "reviews_count": 1432, "price": {"from": "min", "plus": 1000}, "location_details": "Panjim", "distance_from_center": "2 km", "room_type": "Superior Room"},
+          "budget": {"name": "Backpacker Panda", "type": "Hostel", "rating": 3.9, "reviews_count": 654, "price": {"from": "min", "plus": 0}, "location_details": "Baga", "distance_from_center": "10 km", "room_type": "Private Room"}
+        }
+      }
+    ],
+    "jaipur": [
+      {
+        "cancellation_policy": "Free cancellation up to 72 hours before check-in",
+        "tier_special_offers": true,
+        "tiers": {
+          "luxury": {"name": "The Oberoi Rajvilas", "type": "Resort", "rating": 4.9, "reviews_count": 4123, "price": {"from": "max", "plus": -1000}, "location_details": "Goner Road", "distance_from_center": "8 km", "room_type": "Luxury Villa"},
+          "mid-range": {"name": "Holiday Inn", "type": "Hotel", "rating": 4.4, "reviews_count": 2341, "price": {"from": "avg", "plus": 0}, "location_details": "MI Road", "distance_from_center": "3 km", "room_type": "Deluxe Room"},
+          "budget": {"name": "Moustache Hostel", "type": "Hostel", "rating": 4.1, "reviews_count": 1023, "price": {"from": "min", "plus": 500}, "location_details": "Old City", "distance_from_center": "1 km", "room_type": "Shared Dorm"}
+        }
+      },
+      {
+        "cancellation_policy": "Free cancellation up to 48 hours before check-in",
+        "tier_special_offers": false,
+        "tiers": {
+          "luxury": {"name": "Rambagh Palace", "type": "Heritage Hotel", "rating": 4.8, "reviews_count": 3876, "price": {"from": "max", "plus": 0}, "location_details": "Bhawani Singh Road", "distance_from_center": "5 km", "room_type": "Palace Suite"},
+          "mid-range": {"name": "Clarks Amer", "type": "Hotel", "rating": 4.2, "reviews_count": 1987, "price": {"from": "min", "plus": 1500}, "location_details": "Jawaharlal Nehru Marg", "distance_from_center": "4 km", "room_type": "Standard Room"},
+          "budget": {"name": "Zostel Jaipur", "type": "Hostel", "rating": 4.0, "reviews_count": 876, "price": {"from": "min", "plus": 0}, "location_details": "Bani Park", "distance_from_center": "2 km", "room_type": "Private Room"}
+        }
+      }
+    ]
+  },
+  "generic": [
+    {
+      "cancellation_policy": "Free cancellation up to 24 hours before check-in",
+      "tier_special_offers": false,
+      "tiers": {
+        "luxury": {"name": "Premium Hotel {location}", "type": "Hotel", "rating": 4.5, "reviews_count": 2000, "price": {"from": "avg", "plus": 0}, "location_details": "City Center", "distance_from_center": "2 km", "room_type": "Standard Room"},
+        "mid-range": {"name": "Comfort Inn {location}", "type": "Hotel", "rating": 4.0, "reviews_count": 2000, "price": {"from": "avg", "plus": 0}, "location_details": "City Center", "distance_from_center": "2 km", "room_type": "Standard Room"},
+        "budget": {"name": "Budget Stay {location}", "type": "Hotel", "rating": 3.8, "reviews_count": 2000, "price": {"from": "avg", "plus": 0}, "location_details": "City Center", "distance_from_center": "2 km", "room_type": "Standard Room"}
+      }
+    }
+  ]
+}
