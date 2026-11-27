@@ -1,6 +1,6 @@
 target/
 .idea/
 *.iml
-.env.example
+.env
 docker-compose.env
 /src/test/
